@@ -25,7 +25,7 @@ const imagePreviews = document.querySelector("#image-previews");
 // `article` doesn't exist at the top of the file, so that line crashed the whole script.
 // `gallery` belongs inside createBulletin, where it already is.
 
-const MAX_IMAGES = 4;
+const MAX_IMAGES = 1; // PHOTO: was 4
 const MAX_IMAGE_SIZE = 1600; // longest side, in pixels
 let selectedImages = []; // { file, url, item } for each photo in the composer
 
@@ -108,7 +108,8 @@ imageInput.addEventListener("change", () => {
   const room = MAX_IMAGES - selectedImages.length;
 
   if (files.length > room) {
-    postError.textContent = `You can add up to ${MAX_IMAGES} photos per bulletin.`;
+    // PHOTO: wording for a one-photo limit
+    postError.textContent = "Each bulletin can have one photo. Remove this one to choose another.";
   }
 
   files.slice(0, room).forEach((file) => addImagePreview(file));
@@ -995,6 +996,9 @@ function createBulletin(
   );
   const gallery = article.querySelector(".bulletin-images");
 
+  // PHOTO: after 15 days (or once the file is cleaned up) only the description remains
+  const photoExpired = new Date(post.created_at) <= new Date(archiveCutoff());
+
   if (postImages.length === 0) {
     gallery.remove();
   } else {
@@ -1002,6 +1006,11 @@ function createBulletin(
     gallery.className = single ? "mt-4" : "gap-2 grid grid-cols-2 mt-4";
 
     postImages.forEach((image) => {
+      if (photoExpired || !image.path) {
+        gallery.append(createExpiredPhoto(image.alt));
+        return;
+      }
+
       const img = document.createElement("img");
       img.dataset.path = image.path;
       img.alt = image.alt;
@@ -1024,6 +1033,59 @@ function createBulletin(
   }
 
   return article;
+}
+
+// PHOTO: what's left of a photo once it expires: just its description
+function createExpiredPhoto(alt) {
+  const box = document.createElement("div");
+  box.className =
+    "flex flex-col gap-1 bg-stone-50 p-4 border border-stone-300 border-dashed rounded-xl";
+
+  const label = document.createElement("p");
+  label.className = "font-medium text-stone-500 text-xs uppercase tracking-wide";
+  label.textContent = "Photo expired";
+
+  const description = document.createElement("p");
+  description.className = "text-sm leading-6";
+  description.textContent = alt;
+
+  box.append(label, description);
+  return box;
+}
+
+// PHOTO: delete the files behind your own expired photos and keep only the
+// description. Runs each time you open the app. Friends already can't load
+// these files after 15 days (the storage rules check the post's age);
+// this frees the storage and makes "gone" really mean gone.
+async function cleanUpExpiredPhotos() {
+  const { data: expired, error } = await supabase
+    .from("post_images")
+    .select("id, path, posts!inner(created_at)")
+    .eq("user_id", currentUserId)
+    .not("path", "is", null)
+    .lte("posts.created_at", archiveCutoff());
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+  if (expired.length === 0) return;
+
+  const { error: removeError } = await supabase.storage
+    .from("post-images")
+    .remove(expired.map((image) => image.path));
+
+  if (removeError) {
+    console.error(removeError);
+    return; // try again next time
+  }
+
+  const { error: updateError } = await supabase
+    .from("post_images")
+    .update({ path: null })
+    .in("id", expired.map((image) => image.id));
+
+  if (updateError) console.error(updateError);
 }
 
 // the comment code
@@ -1460,6 +1522,7 @@ supabase.auth.onAuthStateChange((event, session) => {
       loadMyProfileLink();
       if (profileUsername) loadRequestCount();
       startLiveUpdates(); // NEW
+      cleanUpExpiredPhotos(); // PHOTO
     }, 0);
   }
   if (profileUsername) {
