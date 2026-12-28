@@ -1,6 +1,18 @@
 @import "tailwindcss";
 
 
+@theme {
+  --color-housing: #EDEBE6;
+  --color-panel: #F7F6F3;
+  --color-graphite: #1A1A1A;
+  --color-steel: #5F5F5F;
+  --color-hairline: #D6D3CC;
+  --color-signal: #E8641C;
+  --color-field: #2335E8;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Inter Tight", "Inter", sans-serif;
+}
 
 @layer components {
 
@@ -9,4 +21,3 @@
       }
       
 }
-

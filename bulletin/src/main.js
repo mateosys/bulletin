@@ -46,6 +46,8 @@ const profileFormError = document.querySelector("#profile-form-error");
 const profileCancelButton = document.querySelector("#profile-cancel");
 const profileSaveButton = document.querySelector("#profile-save");
 const myProfileLink = document.querySelector("#my-profile-link");
+const profileAvatar = document.querySelector("#profile-avatar");
+const profileFriendCount = document.querySelector("#profile-friend-count");
 
 // Friend elements
 const friendControls = document.querySelector("#friend-controls");
@@ -109,7 +111,8 @@ imageInput.addEventListener("change", () => {
 
   if (files.length > room) {
     // PHOTO: wording for a one-photo limit
-    postError.textContent = "Each bulletin can have one photo. Remove this one to choose another.";
+    postError.textContent =
+      "Each bulletin can have one photo. Remove this one to choose another.";
   }
 
   files.slice(0, room).forEach((file) => addImagePreview(file));
@@ -171,7 +174,7 @@ async function resizeImage(file) {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(
     1,
-    MAX_IMAGE_SIZE / Math.max(bitmap.width, bitmap.height)
+    MAX_IMAGE_SIZE / Math.max(bitmap.width, bitmap.height),
   );
 
   const canvas = document.createElement("canvas");
@@ -189,7 +192,7 @@ async function resizeImage(file) {
       (blob) =>
         blob ? resolve(blob) : reject(new Error("Image couldn't be processed")),
       "image/jpeg",
-      0.82
+      0.82,
     );
   });
 }
@@ -247,7 +250,7 @@ async function loadImages(container) {
   const urls = new Map(
     data
       .filter((result) => result.signedUrl)
-      .map((result) => [result.path, result.signedUrl])
+      .map((result) => [result.path, result.signedUrl]),
   );
 
   images.forEach((img) => {
@@ -370,9 +373,12 @@ function renderProfileDetails(profile) {
   const joined = new Date(profile.created_at);
   profileJoined.dateTime = joined.toISOString();
   profileJoined.textContent = new Intl.DateTimeFormat("en-US", {
-    month: "long",
+    month: "short",
     year: "numeric",
-  }).format(joined);
+  })
+  .format(joined)
+  .toLowerCase();
+  profileAvatar.textContent = profile.display_name.charAt(0).toUpperCase();
 }
 
 // load profile
@@ -426,7 +432,7 @@ function updateRequestBadge(count) {
   requestsCountBadge.textContent = count;
   requestsLink.setAttribute(
     "aria-label",
-    `${count} friend ${count === 1 ? "request" : "requests"}`
+    `${count} friend ${count === 1 ? "request" : "requests"}`,
   );
   requestsLink.hidden = count === 0;
 }
@@ -451,7 +457,7 @@ async function loadRequests() {
   const { data: requests, error } = await supabase
     .from("friendships")
     .select(
-      "id, requester:profiles!friendships_requester_id_fkey (username, display_name)"
+      "id, requester:profiles!friendships_requester_id_fkey (username, display_name)",
     )
     .eq("recipient_id", currentUserId)
     .eq("status", "pending")
@@ -463,7 +469,7 @@ async function loadRequests() {
   }
 
   requestsList.replaceChildren(
-    ...requests.map((request) => createRequestItem(request))
+    ...requests.map((request) => createRequestItem(request)),
   );
   requestsSection.hidden = requests.length === 0;
   updateRequestBadge(requests.length);
@@ -570,7 +576,7 @@ searchForm.addEventListener("submit", async (event) => {
   }
 
   searchResults.replaceChildren(
-    ...people.map((person) => createSearchResult(person))
+    ...people.map((person) => createSearchResult(person)),
   );
 
   searchStatus.textContent =
@@ -638,7 +644,7 @@ async function loadProfilePosts() {
   }
 
   profileFeed.replaceChildren(
-    ...posts.map((post) => createBulletin(post, { showActions: false }))
+    ...posts.map((post) => createBulletin(post, { showActions: false })),
   );
   loadImages(profileFeed); // FIX 4: moved here, right after the posts are drawn
 
@@ -658,6 +664,7 @@ async function loadProfileFriends() {
   if (!isSelf && !isFriend) {
     friendsSection.hidden = true;
     friendsList.replaceChildren();
+    profileFriendCount.textContent = "—";
     return;
   }
 
@@ -677,8 +684,9 @@ async function loadProfileFriends() {
   }
 
   friendsCount.textContent = `(${friends.length})`;
+  profileFriendCount.textContent = friends.length;
   friendsList.replaceChildren(
-    ...friends.map((friend) => createFriendChip(friend))
+    ...friends.map((friend) => createFriendChip(friend)),
   );
 
   if (friends.length > 0) {
@@ -728,7 +736,7 @@ async function loadArchive() {
   }
 
   archiveFeed.replaceChildren(
-    ...posts.map((post) => createBulletin(post, { showActions: false }))
+    ...posts.map((post) => createBulletin(post, { showActions: false })),
   );
   loadImages(archiveFeed);
 
@@ -787,7 +795,7 @@ friendControls.addEventListener("click", async (event) => {
 
   if (action === "unfriend") {
     const confirmed = confirm(
-      `Remove ${viewedProfile.display_name} as a friend?`
+      `Remove ${viewedProfile.display_name} as a friend?`,
     );
     if (!confirmed) return;
   }
@@ -918,7 +926,7 @@ async function loadMyProfileLink() {
 
 function createBulletin(
   post,
-  { showActions = true, showComments = true } = {}
+  { showActions = true, showComments = true } = {},
 ) {
   const article = document.createElement("article");
   article.className = "rounded-2xl border border-stone-300 bg-white p-5";
@@ -992,7 +1000,7 @@ function createBulletin(
 
   // image gallery
   const postImages = [...(post.post_images ?? [])].sort(
-    (a, b) => a.position - b.position
+    (a, b) => a.position - b.position,
   );
   const gallery = article.querySelector(".bulletin-images");
 
@@ -1042,7 +1050,8 @@ function createExpiredPhoto(alt) {
     "flex flex-col gap-1 bg-stone-50 p-4 border border-stone-300 border-dashed rounded-xl";
 
   const label = document.createElement("p");
-  label.className = "font-medium text-stone-500 text-xs uppercase tracking-wide";
+  label.className =
+    "font-medium text-stone-500 text-xs uppercase tracking-wide";
   label.textContent = "Photo expired";
 
   const description = document.createElement("p");
@@ -1083,7 +1092,10 @@ async function cleanUpExpiredPhotos() {
   const { error: updateError } = await supabase
     .from("post_images")
     .update({ path: null })
-    .in("id", expired.map((image) => image.id));
+    .in(
+      "id",
+      expired.map((image) => image.id),
+    );
 
   if (updateError) console.error(updateError);
 }
@@ -1153,7 +1165,7 @@ function setUpComments(article, post) {
     }
 
     list.replaceChildren(
-      ...comments.map((comment) => createComment(comment, post))
+      ...comments.map((comment) => createComment(comment, post)),
     );
     status.textContent = "";
   });
@@ -1201,7 +1213,7 @@ function setUpComments(article, post) {
     const confirmed = confirm(
       isMine
         ? "Delete your comment?"
-        : "Remove this comment from your bulletin?"
+        : "Remove this comment from your bulletin?",
     );
     if (!confirmed) return;
 
@@ -1278,7 +1290,7 @@ function createComment(comment, post) {
     currentUserId !== comment.user_id && currentUserId !== post.user_id;
   deleteButton.setAttribute(
     "aria-label",
-    `Delete comment from ${commenterName}`
+    `Delete comment from ${commenterName}`,
   );
 
   return item;
@@ -1388,7 +1400,7 @@ function startEditing(article) {
 async function deleteBulletin(article) {
   const confirmed = confirm("Delete this bulletin? This can't be undone.");
   const imagePaths = [...article.querySelectorAll("img[data-path]")].map(
-    (img) => img.dataset.path
+    (img) => img.dataset.path,
   );
   if (!confirmed) return;
 
@@ -1412,7 +1424,8 @@ async function deleteBulletin(article) {
   if (bulletinFeed.children.length === 0) {
     feedStatus.hidden = false;
     // FIX 6: matches the message in loadFeed
-    feedStatus.textContent = "No bulletins in the last 15 days. Post something!";
+    feedStatus.textContent =
+      "No bulletins in the last 15 days. Post something!";
   }
 }
 
@@ -1428,17 +1441,17 @@ function startLiveUpdates() {
     .on(
       "postgres_changes",
       { event: "INSERT", schema: "public", table: "posts" },
-      handleNewPost
+      handleNewPost,
     )
     .on(
       "postgres_changes",
       { event: "INSERT", schema: "public", table: "comments" },
-      handleCommentChange
+      handleCommentChange,
     )
     .on(
       "postgres_changes",
       { event: "UPDATE", schema: "public", table: "comments" },
-      handleCommentChange
+      handleCommentChange,
     )
     .on(
       "postgres_changes",
@@ -1448,7 +1461,7 @@ function startLiveUpdates() {
         table: "friendships",
         filter: `recipient_id=eq.${currentUserId}`,
       },
-      handleNewRequest
+      handleNewRequest,
     )
     .subscribe();
 }
