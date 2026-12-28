@@ -56,6 +56,11 @@ const friendsSection = document.querySelector("#friends-section");
 const friendsCount = document.querySelector("#friends-count");
 const friendsList = document.querySelector("#friends-list");
 const friendsStatus = document.querySelector("#friends-status");
+const friendsMore = document.querySelector("#friends-more");
+
+const TOP_FRIENDS = 8;
+let allFriends = [];
+let showingAllFriends = false;
 
 // Friend Requests and user search
 const requestsSection = document.querySelector("#requests-section");
@@ -376,8 +381,8 @@ function renderProfileDetails(profile) {
     month: "short",
     year: "numeric",
   })
-  .format(joined)
-  .toLowerCase();
+    .format(joined)
+    .toLowerCase();
   profileAvatar.textContent = profile.display_name.charAt(0).toUpperCase();
 }
 
@@ -665,6 +670,7 @@ async function loadProfileFriends() {
     friendsSection.hidden = true;
     friendsList.replaceChildren();
     profileFriendCount.textContent = "—";
+    friendsMore.hidden = true;
     return;
   }
 
@@ -680,11 +686,11 @@ async function loadProfileFriends() {
     friendsList.replaceChildren();
     friendsStatus.textContent =
       "Friends couldn't be loaded. Refresh to try again.";
+    friendsMore.hidden = true;
     return;
   }
 
-  friendsCount.textContent = `(${friends.length})`;
-  profileFriendCount.textContent = friends.length;
+   friendsCount.textContent = `(${friends.length})`;
   friendsList.replaceChildren(
     ...friends.map((friend) => createFriendChip(friend)),
   );
@@ -701,16 +707,46 @@ async function loadProfileFriends() {
 
 function createFriendChip(friend) {
   const item = document.createElement("li");
+  const name = friend.id === currentUserId ? "You" : friend.display_name;
 
   const link = document.createElement("a");
   link.href = `/u/${friend.username}`;
-  link.className =
-    "inline-block bg-white hover:bg-stone-50 px-4 py-2 border border-stone-300 rounded-full font-medium text-sm";
-  link.textContent = friend.id === currentUserId ? "You" : friend.display_name;
+  link.className = "flex flex-col items-center gap-2 no-underline group";
 
+  const circle = document.createElement("span");
+  circle.setAttribute("aria-hidden", "true");
+  circle.className =
+    "flex justify-center items-center bg-panel group-hover:bg-white border border-[#C9C5BC] rounded-full size-15 font-semibold text-[19px]";
+  circle.textContent = friend.display_name.charAt(0).toUpperCase();
+
+  const label = document.createElement("span");
+  label.className = "max-w-full text-xs truncate";
+  label.textContent = name;
+
+  link.append(circle, label);
   item.append(link);
   return item;
 }
+
+function renderFriendsList() {
+  const shown = showingAllFriends
+    ? allFriends
+    : allFriends.slice(0, TOP_FRIENDS);
+  friendsList.replaceChildren(
+    ...shown.map((friend) => createFriendChip(friend)),
+  );
+
+  friendsMore.hidden = allFriends.length <= TOP_FRIENDS;
+  friendsMore.textContent = showingAllFriends
+    ? `show top ${TOP_FRIENDS}`
+    : `show all ${allFriends.length}`;
+  friendsMore.setAttribute("aria-expanded", String(showingAllFriends));
+}
+
+friendsMore.addEventListener("click", () => {
+  showingAllFriends = !showingAllFriends;
+  renderFriendsList();
+});
 
 archive.addEventListener("toggle", () => {
   if (archive.open && !archiveLoaded) loadArchive();
@@ -747,7 +783,15 @@ const primaryButton =
   "bg-stone-950 hover:bg-stone-700 disabled:opacity-50 px-4 py-2 rounded-full font-semibold text-white text-sm";
 const secondaryButton =
   "hover:bg-stone-100 disabled:opacity-50 px-4 py-2 border border-stone-300 rounded-full font-medium text-sm";
+// brand style buttons
+const signalButton =
+  "my-2 bg-signal hover:brightness-95 disabled:opacity-50 px-5 rounded-full min-h-11 font-semibold text-graphite text-sm";
+const outlineButton =
+  "my-2 hover:bg-panel disabled:opacity-50 px-5 border border-graphite rounded-full min-h-11 font-medium text-sm";
+const textButton =
+  "disabled:opacity-50 px-2 min-h-11 text-steel hover:text-graphite text-sm underline underline-offset-3";
 
+const checkIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>`;
 function friendButton(action, label, style) {
   return `<button type="button" data-action="${action}" class="${style}">${label}</button>`;
 }
@@ -765,25 +809,29 @@ function renderFriendControls() {
   const friendship = viewedFriendship;
 
   if (!friendship) {
-    friendControls.innerHTML = friendButton("add", "Add friend", primaryButton);
+    friendControls.innerHTML = `
+      <p class="py-3 text-steel text-sm">not friends yet</p>
+      ${friendButton("add", "Add to friends", signalButton)}
+    `;
   } else if (friendship.status === "accepted") {
     friendControls.innerHTML = `
-      <p class="font-medium text-sm">✓ Friends</p>
-      ${friendButton("unfriend", "Unfriend", secondaryButton)}
+      <p class="inline-flex items-center gap-2 font-medium text-sm">${checkIcon}you’re friends</p>
+      ${friendButton("unfriend", "unfriend", textButton)}
     `;
   } else if (friendship.requester_id === currentUserId) {
     friendControls.innerHTML = `
-      <p class="text-stone-500 text-sm">Request sent</p>
-      ${friendButton("cancel", "Cancel request", secondaryButton)}
+      <p class="py-3 text-steel text-sm">request sent</p>
+      ${friendButton("cancel", "cancel request", textButton)}
     `;
   } else {
     friendControls.innerHTML = `
-      <p class="text-stone-500 text-sm">Wants to be friends</p>
-      ${friendButton("accept", "Accept", primaryButton)}
-      ${friendButton("decline", "Decline", secondaryButton)}
+      <p class="py-3 text-sm">wants to be friends</p>
+      <div class="flex items-center gap-1">
+        ${friendButton("decline", "decline", textButton)}
+        ${friendButton("accept", "Accept", outlineButton)}
+      </div>
     `;
   }
-
   friendControls.hidden = false;
 }
 
