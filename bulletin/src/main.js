@@ -977,35 +977,37 @@ function createBulletin(
   { showActions = true, showComments = true } = {},
 ) {
   const article = document.createElement("article");
-  article.className = "rounded-2xl border border-stone-300 bg-white p-5";
+  article.className =
+    "flex flex-col gap-2.5 bg-panel p-[18px] border border-hairline rounded-md";
   article.dataset.postId = post.id;
 
   article.innerHTML = `
-    <header class="flex items-start justify-between gap-4">
-      <div>
-          <h3 class="font-semibold"><a class="bulletin-author hover:underline"></a></h3>        
-          <p class="text-sm text-stone-500">
-          <time></time><span class="bulletin-edited"> · Edited</span>
-        </p>
-      </div>
+    <header class="flex justify-between items-start gap-3">
+      <h3 class="font-normal text-xs text-steel leading-5">
+        from <a class="bulletin-author font-medium text-graphite hover:underline"></a>
+        · <time></time><span class="bulletin-edited"> · edited</span>
+      </h3>
 
-      <div class="bulletin-actions flex gap-3">
-        <button type="button" class="bulletin-edit text-sm font-medium text-stone-500 hover:text-stone-950">
-          Edit
-        </button>
-        <button type="button" class="bulletin-delete text-sm font-medium text-stone-500 hover:text-red-700">
-          Delete
-        </button>
+      <div class="bulletin-actions flex gap-1 -mt-2.5 -mr-2">
+        <button type="button" class="bulletin-edit px-2 min-h-9 text-[13px] underline underline-offset-3 hover:text-steel">edit</button>
+        <button type="button" class="bulletin-delete px-2 min-h-9 text-[13px] underline underline-offset-3 hover:text-red-700">delete</button>
       </div>
     </header>
 
-    <p class="bulletin-content mt-4 leading-7"></p>
-         <div class="bulletin-images"></div>
-        <details class="bulletin-comments mt-4 pt-4 border-t border-stone-200">
-      <summary class="font-medium text-stone-500 hover:text-stone-950 text-sm cursor-pointer"></summary>
-      <ul class="comment-list space-y-3 mt-4"></ul>
-      <p class="comment-status mt-3 text-stone-500 text-sm" role="status"></p>
-      <form class="comment-form flex gap-2 mt-4">
+    <p class="bulletin-content text-[15px] leading-relaxed"></p>
+
+    <div class="bulletin-images"></div>
+
+    <div class="bulletin-life flex flex-col gap-1.5 mt-1 pt-2.5 border-t border-[#E2DFD8]">
+      <div class="bulletin-life-scale flex items-end gap-1 h-3.5" aria-hidden="true"></div>
+      <p class="bulletin-life-label text-xs text-steel"></p>
+    </div>
+
+    <details class="bulletin-comments">
+      <summary class="py-2 text-sm text-steel hover:text-graphite cursor-pointer"></summary>
+      <ul class="comment-list space-y-3 mt-2"></ul>
+      <p class="comment-status mt-3 text-sm text-steel" role="status"></p>
+      <form class="comment-form flex gap-2 mt-3">
         <label class="w-full">
           <span class="sr-only">Write a comment</span>
           <input
@@ -1015,35 +1017,37 @@ function createBulletin(
             maxlength="300"
             autocomplete="off"
             placeholder="Write a comment…"
-            class="bg-stone-50 p-2.5 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full text-sm"
+            class="bg-housing p-2.5 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full text-sm"
           />
         </label>
-        <button type="submit" class="bg-stone-950 hover:bg-stone-700 disabled:opacity-50 px-4 py-2 rounded-full font-semibold text-white text-sm">
+        <button type="submit" class="disabled:opacity-50 px-4 border border-graphite rounded-full min-h-11 font-medium text-sm hover:bg-white">
           Post
         </button>
       </form>
     </details>
   `;
 
+  // Date and time, lowercase: "dec 27 · 11:21 pm"
   const createdAt = new Date(post.created_at);
   const timeElement = article.querySelector("time");
-
-  // timestamp creation
+  const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" })
+    .format(createdAt)
+    .toLowerCase();
+  const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" })
+    .format(createdAt)
+    .toLowerCase();
   timeElement.dateTime = createdAt.toISOString();
-  timeElement.textContent = new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(createdAt);
+  timeElement.textContent = `${day} · ${clock}`;
 
   article.querySelector(".bulletin-edited").hidden =
     post.updated_at === post.created_at;
 
   const authorLink = article.querySelector(".bulletin-author");
-
   authorLink.textContent = post.profiles?.display_name ?? "Unknown";
   if (post.profiles) {
     authorLink.href = `/u/${post.profiles.username}`;
   }
+
   article.querySelector(".bulletin-content").textContent = post.content;
 
   // image gallery
@@ -1059,7 +1063,7 @@ function createBulletin(
     gallery.remove();
   } else {
     const single = postImages.length === 1;
-    gallery.className = single ? "mt-4" : "gap-2 grid grid-cols-2 mt-4";
+    gallery.className = single ? "" : "gap-2 grid grid-cols-2";
 
     postImages.forEach((image) => {
       if (photoExpired || !image.path) {
@@ -1072,13 +1076,16 @@ function createBulletin(
       img.alt = image.alt;
       img.loading = "lazy";
       img.className = single
-        ? "bg-stone-100 rounded-xl w-full"
-        : "bg-stone-100 rounded-xl w-full aspect-square object-cover";
+        ? "bg-housing rounded w-full"
+        : "bg-housing rounded w-full aspect-square object-cover";
       gallery.append(img);
     });
   }
 
-  // Only show Edit and Delete on your own posts
+  // Lifespan scale
+  renderLifespan(article.querySelector(".bulletin-life"), post.created_at);
+
+  // Only show edit and delete on your own posts
   article.querySelector(".bulletin-actions").hidden =
     !showActions || post.user_id !== currentUserId;
 
@@ -1091,23 +1098,35 @@ function createBulletin(
   return article;
 }
 
-// PHOTO: what's left of a photo once it expires: just its description
-function createExpiredPhoto(alt) {
-  const box = document.createElement("div");
-  box.className =
-    "flex flex-col gap-1 bg-stone-50 p-4 border border-stone-300 border-dashed rounded-xl";
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-  const label = document.createElement("p");
-  label.className =
-    "font-medium text-stone-500 text-xs uppercase tracking-wide";
-  label.textContent = "Photo expired";
+// 15 ticks, one per day: gray = days used, orange = today, black = days left
+function renderLifespan(container, createdAt) {
+  const scale = container.querySelector(".bulletin-life-scale");
+  const label = container.querySelector(".bulletin-life-label");
 
-  const description = document.createElement("p");
-  description.className = "text-sm leading-6";
-  description.textContent = alt;
+  const elapsedDays = (Date.now() - new Date(createdAt)) / DAY_MS;
+  const daysLeft = Math.ceil(ARCHIVE_AFTER_DAYS - elapsedDays);
 
-  box.append(label, description);
-  return box;
+  if (daysLeft <= 0) {
+    scale.remove();
+    label.textContent = "archived";
+    return;
+  }
+
+  const today = Math.min(Math.floor(elapsedDays), ARCHIVE_AFTER_DAYS - 1);
+
+  for (let i = 0; i < ARCHIVE_AFTER_DAYS; i++) {
+    const tick = document.createElement("span");
+    const height = i % 5 === 0 ? "h-3.5" : "h-2";
+    const color =
+      i < today ? "bg-[#C9C5BC]" : i === today ? "bg-signal" : "bg-graphite";
+    tick.className = `w-0.5 ${height} ${color}`;
+    scale.append(tick);
+  }
+
+  label.textContent =
+    daysLeft === 1 ? "last day on the board" : `${daysLeft} days left`;
 }
 
 // PHOTO: delete the files behind your own expired photos and keep only the
