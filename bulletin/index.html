@@ -14,52 +14,48 @@
   </head>
 
   <body class="bg-housing min-h-screen text-graphite antialiased">
-    <header class="bg-white border-stone-300 border-b">
-      <div
-        class="flex justify-between items-center mx-auto px-5 py-4 max-w-2xl"
-      >
-        <a href="/" class="font-bold text-xl tracking-tight"
-          ><img class="w-auto h-4" src="/SVG/logo.svg" alt=""
+    <!-- BOARD: Rams-style top bar -->
+    <header class="border-hairline border-b">
+      <div class="flex justify-between items-center mx-auto px-5 max-w-2xl min-h-14">
+        <a href="/" class="flex items-center min-h-11"
+          ><img class="w-auto h-4" src="/SVG/logo.svg" alt="Bulletin"
         /></a>
-
-        <nav aria-label="Account" class="flex items-center gap-2">
+        <nav aria-label="Account" class="flex items-center gap-1 text-sm">
           <a
             id="requests-link"
             href="/#requests-section"
             hidden
-            class="inline-flex items-center gap-1.5 hover:bg-stone-100 px-3 py-2 rounded-full font-medium text-sm"
+            class="inline-flex items-center gap-1.5 px-2.5 min-h-11 hover:underline underline-offset-3 no-underline"
           >
-            Requests
+            requests
             <span
               id="requests-count"
-              class="bg-stone-950 px-2 py-0.5 rounded-full font-semibold text-white text-xs"
+              class="inline-flex items-center gap-1 after:bg-signal after:rounded-full after:size-2 font-semibold after:content-['']"
             ></span>
           </a>
           <a
             id="my-profile-link"
             href="/"
             hidden
-            class="hover:bg-stone-100 px-4 py-2 rounded-full font-medium text-sm"
+            class="inline-flex items-center px-2.5 min-h-11 hover:underline underline-offset-3 no-underline"
           >
-            Your profile
+            you
           </a>
-
           <a
             id="login-link"
             href="/"
             hidden
-            class="hover:bg-stone-100 px-4 py-2 border border-stone-300 rounded-full font-medium text-sm"
+            class="inline-flex items-center px-4 border border-graphite rounded-full min-h-10 font-medium no-underline"
           >
             Log in
           </a>
-
           <button
             id="logout-button"
             type="button"
             hidden
-            class="hover:bg-stone-100 px-4 py-2 border border-stone-300 rounded-full font-medium text-sm"
+            class="px-2.5 min-h-11 text-steel hover:text-graphite underline underline-offset-3"
           >
-            Log out
+            log out
           </button>
         </nav>
       </div>
@@ -72,7 +68,7 @@
 
         <form
           id="auth-form"
-          class="space-y-4 bg-white mt-8 p-5 border border-stone-300 rounded-2xl"
+          class="space-y-4 bg-panel mt-8 p-5 border border-hairline rounded-md"
         >
           <fieldset id="signup-fields" class="space-y-4" hidden disabled>
             <div>
@@ -86,7 +82,7 @@
                 required
                 maxlength="50"
                 autocomplete="name"
-                class="block bg-stone-50 mt-2 p-3 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full"
+                class="block bg-housing mt-2 p-3 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full"
               />
             </div>
 
@@ -106,9 +102,9 @@
                 spellcheck="false"
                 autocomplete="username"
                 aria-describedby="username-hint"
-                class="block bg-stone-50 mt-2 p-3 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full"
+                class="block bg-housing mt-2 p-3 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full"
               />
-              <p id="username-hint" class="mt-1 text-stone-500 text-sm">
+              <p id="username-hint" class="mt-1 text-steel text-sm">
                 3–20 lowercase letters, numbers or underscores.
               </p>
             </div>
@@ -122,7 +118,7 @@
               type="email"
               required
               autocomplete="email"
-              class="block bg-stone-50 mt-2 p-3 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full"
+              class="block bg-housing mt-2 p-3 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full"
             />
           </div>
 
@@ -136,13 +132,13 @@
               required
               minlength="8"
               autocomplete="current-password"
-              class="block bg-stone-50 mt-2 p-3 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full"
+              class="block bg-housing mt-2 p-3 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full"
             />
             <!-- NEW: forgot password link (only shown in "log in" mode) -->
             <button
               id="forgot-password"
               type="button"
-              class="mt-2 font-medium text-stone-500 hover:text-stone-950 text-sm underline"
+              class="mt-2 font-medium text-steel hover:text-graphite text-sm underline"
             >
               Forgot password?
             </button>
@@ -153,17 +149,17 @@
           <button
             id="auth-submit"
             type="submit"
-            class="bg-stone-950 hover:bg-stone-700 disabled:opacity-50 px-5 py-2.5 rounded-full w-full font-semibold text-white text-sm"
+            class="bg-graphite hover:bg-steel disabled:opacity-50 px-5 py-2.5 rounded-full w-full font-semibold text-white text-sm"
           >
             Log in
           </button>
         </form>
-        <p class="mt-4 text-stone-500 text-sm">
+        <p class="mt-4 text-steel text-sm">
           <span id="auth-toggle-prompt">New to Bulletin?</span>
           <button
             id="auth-toggle"
             type="button"
-            class="font-semibold text-stone-950 underline"
+            class="font-semibold text-graphite underline"
           >
             Create an account
           </button>
@@ -182,7 +178,7 @@
 
         <form
           id="new-password-form"
-          class="space-y-4 bg-white mt-8 p-5 border border-stone-300 rounded-2xl"
+          class="space-y-4 bg-panel mt-8 p-5 border border-hairline rounded-md"
         >
           <div>
             <label for="new-password" class="font-semibold text-sm"
@@ -195,9 +191,9 @@
               minlength="8"
               autocomplete="new-password"
               aria-describedby="new-password-hint"
-              class="block bg-stone-50 mt-2 p-3 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full"
+              class="block bg-housing mt-2 p-3 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full"
             />
-            <p id="new-password-hint" class="mt-1 text-stone-500 text-sm">
+            <p id="new-password-hint" class="mt-1 text-steel text-sm">
               At least 8 characters.
             </p>
           </div>
@@ -212,7 +208,7 @@
               required
               minlength="8"
               autocomplete="new-password"
-              class="block bg-stone-50 mt-2 p-3 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full"
+              class="block bg-housing mt-2 p-3 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full"
             />
           </div>
 
@@ -225,12 +221,13 @@
           <button
             id="new-password-submit"
             type="submit"
-            class="bg-stone-950 hover:bg-stone-700 disabled:opacity-50 px-5 py-2.5 rounded-full w-full font-semibold text-white text-sm"
+            class="bg-graphite hover:bg-steel disabled:opacity-50 px-5 py-2.5 rounded-full w-full font-semibold text-white text-sm"
           >
             Save new password
           </button>
         </form>
       </section>
+      <!-- BOARD: Rams-style board (E). Every id is unchanged. -->
       <div id="board" hidden>
         <section
           id="requests-section"
@@ -238,21 +235,26 @@
           hidden
           class="mb-10"
         >
-          <h2 id="requests-heading" class="font-bold text-xl">
-            Friend requests
-          </h2>
-          <ul id="requests-list" class="space-y-3 mt-4"></ul>
+          <div class="flex justify-between items-baseline pb-2 border-hairline border-b">
+            <h2 id="requests-heading" class="focus:outline-none font-medium text-[13px] text-steel">friend requests</h2>
+          </div>
+          <ul id="requests-list" class="space-y-2 mt-3"></ul>
         </section>
+
         <section aria-labelledby="page-heading">
-          <h1 id="page-heading" class="mt-1 font-bold text-3xl tracking-tight">
+          <p class="text-[13px] text-steel">your board</p>
+          <h1
+            id="page-heading"
+            class="mt-1 font-display font-extrabold text-4xl leading-none tracking-[-0.04em]"
+          >
             What’s going on?
           </h1>
           <form
             id="bulletin-form"
-            class="bg-white mt-8 p-5 border border-stone-300 rounded-2xl"
+            class="bg-panel mt-6 p-[18px] border border-hairline rounded-md"
           >
-            <label for="bulletin-content" class="font-semibold">
-              Post a bulletin
+            <label for="bulletin-content" class="font-medium text-[13px] text-steel">
+              post a bulletin
             </label>
             <textarea
               id="bulletin-content"
@@ -261,20 +263,8 @@
               maxlength="500"
               required
               placeholder="Share something with your friends…"
-              class="block bg-stone-50 mt-3 p-4 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full placeholder:text-stone-400 resize-y"
+              class="block bg-housing mt-2 p-3.5 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full text-[15px] placeholder:text-steel/70 leading-relaxed resize-y"
             ></textarea>
-            <div class="flex justify-between items-center mt-4">
-              <p id="character-count" class="text-stone-500 text-sm">
-                500 characters remaining
-              </p>
-
-              <button
-                type="submit"
-                class="bg-stone-950 hover:bg-stone-700 px-5 py-2.5 rounded-full font-semibold text-white text-sm"
-              >
-                Publish
-              </button>
-            </div>
 
             <div class="mt-3">
               <input
@@ -286,12 +276,12 @@
               />
               <label
                 for="bulletin-images"
-                class="inline-block hover:bg-stone-100 peer-disabled:opacity-50 px-4 py-2 border border-stone-300 rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-stone-950 font-medium text-sm cursor-pointer peer-disabled:cursor-not-allowed"
+                class="inline-flex items-center peer-disabled:opacity-50 px-0 peer-focus-visible:outline-2 peer-focus-visible:outline-graphite peer-focus-visible:outline-offset-2 min-h-11 text-sm underline underline-offset-3 cursor-pointer peer-disabled:cursor-not-allowed"
               >
-                Add a photo
+                add a photo
               </label>
               <!-- PHOTO: one photo, and it expires with the bulletin -->
-              <p id="image-hint" class="mt-1 text-stone-500 text-sm">
+              <p id="image-hint" class="text-steel text-xs">
                 One photo. It disappears after 15 days, leaving only your
                 description, so describe it well.
               </p>
@@ -303,13 +293,27 @@
               role="alert"
               class="mt-3 text-red-700 text-sm"
             ></p>
+
+            <div class="flex justify-between items-center gap-3 mt-3 pt-3 border-[#E2DFD8] border-t">
+              <p id="character-count" class="text-steel text-xs">
+                500 characters remaining
+              </p>
+              <!-- BOARD: the one signal-colored control on the board -->
+              <button
+                type="submit"
+                class="bg-signal disabled:opacity-50 hover:brightness-95 px-6 rounded-full min-h-11 font-semibold text-graphite text-sm"
+              >
+                Publish
+              </button>
+            </div>
           </form>
         </section>
 
         <section class="mt-12" aria-labelledby="search-heading">
-          <h2 id="search-heading" class="font-bold text-xl">Find people</h2>
-
-          <form id="search-form" role="search" class="flex gap-2 mt-4">
+          <div class="flex justify-between items-baseline pb-2 border-hairline border-b">
+            <h2 id="search-heading" class="focus:outline-none font-medium text-[13px] text-steel">find people</h2>
+          </div>
+          <form id="search-form" role="search" class="flex gap-2 mt-3">
             <label for="search-input" class="sr-only"
               >Search by name or username</label
             >
@@ -319,49 +323,42 @@
               required
               maxlength="50"
               autocomplete="off"
-              placeholder="Search by name or username"
-              class="bg-white p-3 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full"
+              placeholder="name or username"
+              class="bg-panel px-4 border border-hairline focus:border-graphite rounded-full focus:outline-none w-full min-h-11 text-[15px]"
             />
             <button
               type="submit"
-              class="hover:bg-stone-100 px-4 py-2 border border-stone-300 rounded-full font-medium text-sm"
+              class="hover:bg-panel px-5 border border-graphite rounded-full min-h-11 font-medium text-sm"
             >
               Search
             </button>
           </form>
-
           <p
             id="search-status"
             aria-live="polite"
-            class="mt-3 text-stone-500 text-sm"
+            class="mt-3 text-steel text-sm"
           ></p>
           <ul id="search-results" class="space-y-2 mt-3"></ul>
         </section>
 
         <section class="mt-12" aria-labelledby="recent-heading">
           <!-- NEW: tabindex="-1" lets the code move focus here after "Show new bulletins" -->
-          <h2
-            id="recent-heading"
-            tabindex="-1"
-            class="focus:outline-none font-bold text-xl"
-          >
-            Recent bulletins
-          </h2>
-
+          <div class="flex justify-between items-baseline pb-2 border-hairline border-b">
+            <h2 id="recent-heading" tabindex="-1" class="focus:outline-none font-medium text-[13px] text-steel">recent bulletins</h2>
+          </div>
           <!-- NEW: appears when friends post while you're on the page -->
           <div aria-live="polite">
             <button
               id="new-posts-button"
               type="button"
               hidden
-              class="bg-stone-950 hover:bg-stone-700 mt-4 px-4 py-2 rounded-full w-full font-semibold text-white text-sm"
+              class="hover:bg-panel mt-3 px-4 border border-graphite rounded-full w-full min-h-11 font-medium text-sm"
             ></button>
           </div>
-
-          <div id="bulletin-feed" aria-live="polite" class="space-y-4 mt-5">
+          <div id="bulletin-feed" aria-live="polite" class="space-y-3 mt-4">
             <!-- Real posts will show up here. -->
           </div>
-          <p id="feed-status" class="mt-5 text-stone-500"></p>
+          <p id="feed-status" class="mt-4 text-steel text-sm"></p>
         </section>
       </div>
       <section id="profile-section" aria-labelledby="profile-name" hidden>
@@ -407,7 +404,7 @@
             id="profile-edit-button"
             type="button"
             hidden
-            class="hover:bg-stone-100 mt-4 px-4 py-2 border border-stone-300 rounded-full font-medium text-sm"
+            class="hover:bg-panel mt-4 px-4 py-2 border border-hairline rounded-full font-medium text-sm"
           >
             Edit profile
           </button>
@@ -455,7 +452,7 @@
           <form
             id="profile-form"
             hidden
-            class="space-y-4 bg-white mt-6 p-5 border border-stone-300 rounded-2xl"
+            class="space-y-4 bg-panel mt-6 p-5 border border-hairline rounded-md"
           >
             <div>
               <label for="profile-display-name" class="font-semibold text-sm"
@@ -466,7 +463,7 @@
                 type="text"
                 required
                 maxlength="50"
-                class="block bg-stone-50 mt-2 p-3 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full"
+                class="block bg-housing mt-2 p-3 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full"
               />
             </div>
 
@@ -479,9 +476,9 @@
                 rows="3"
                 maxlength="160"
                 aria-describedby="profile-bio-hint"
-                class="block bg-stone-50 mt-2 p-3 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full resize-y"
+                class="block bg-housing mt-2 p-3 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full resize-y"
               ></textarea>
-              <p id="profile-bio-hint" class="mt-1 text-stone-500 text-sm">
+              <p id="profile-bio-hint" class="mt-1 text-steel text-sm">
                 Up to 160 characters.
               </p>
             </div>
@@ -496,14 +493,14 @@
               <button
                 id="profile-cancel"
                 type="button"
-                class="hover:bg-stone-100 px-4 py-2 border border-stone-300 rounded-full font-medium text-sm"
+                class="hover:bg-panel px-4 py-2 border border-hairline rounded-full font-medium text-sm"
               >
                 Cancel
               </button>
               <button
                 id="profile-save"
                 type="submit"
-                class="bg-stone-950 hover:bg-stone-700 disabled:opacity-50 px-4 py-2 rounded-full font-semibold text-white text-sm"
+                class="bg-graphite hover:bg-steel disabled:opacity-50 px-4 py-2 rounded-full font-semibold text-white text-sm"
               >
                 Save
               </button>
@@ -513,14 +510,14 @@
           <h2 class="mt-12 font-bold text-xl">Bulletins</h2>
         </div>
 
-        <p id="profile-status" class="mt-5 text-stone-500"></p>
+        <p id="profile-status" class="mt-5 text-steel"></p>
         <div id="profile-feed" class="space-y-4 mt-5"></div>
         <details id="archive" hidden class="mt-12">
           <summary class="font-bold text-xl cursor-pointer">Archive</summary>
-          <p class="mt-2 text-stone-500 text-sm">
+          <p class="mt-2 text-steel text-sm">
             Bulletins move here 15 days after posting. Only you can see them.
           </p>
-          <p id="archive-status" class="mt-5 text-stone-500"></p>
+          <p id="archive-status" class="mt-5 text-steel"></p>
           <div id="archive-feed" class="space-y-4 mt-5"></div>
         </details>
       </section>

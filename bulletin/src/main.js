@@ -133,18 +133,18 @@ function addImagePreview(file) {
   item.className = "space-y-2";
 
   item.innerHTML = `
-    <img class="bg-stone-100 rounded-xl w-full aspect-square object-cover" />
+    <img class="bg-housing rounded w-full aspect-square object-cover" />
     <label class="block">
-      <span class="font-medium text-sm">Describe this photo</span>
+      <span class="font-medium text-[13px] text-steel">describe this photo</span>
       <input
         type="text"
         required
         maxlength="300"
-        class="block bg-stone-50 mt-1 p-2.5 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full text-sm"
+        class="block bg-housing mt-1 p-2.5 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full text-sm"
       />
     </label>
-    <button type="button" class="font-medium text-stone-500 hover:text-red-700 text-sm">
-      Remove
+    <button type="button" class="px-0 min-h-11 text-sm text-steel hover:text-red-700 underline underline-offset-3">
+      remove
     </button>
   `;
 
@@ -489,14 +489,14 @@ async function loadRequests() {
 function createRequestItem(request) {
   const item = document.createElement("li");
   item.className =
-    "flex flex-wrap justify-between items-center gap-3 bg-white p-4 border border-stone-300 rounded-2xl";
+    "flex flex-wrap justify-between items-center gap-3 bg-panel px-4 py-2 border border-hairline rounded-md";
   item.dataset.friendshipId = request.id;
 
   item.innerHTML = `
     <a class="request-name font-semibold hover:underline"></a>
-    <div class="flex gap-2">
-      ${friendButton("accept", "Accept", primaryButton)}
-      ${friendButton("decline", "Decline", secondaryButton)}
+    <div class="flex items-center gap-1">
+      ${friendButton("decline", "decline", textButton)}
+      ${friendButton("accept", "Accept", outlineButton)}
     </div>
   `;
 
@@ -596,17 +596,27 @@ function createSearchResult(person) {
   const link = document.createElement("a");
   link.href = `/u/${person.username}`;
   link.className =
-    "block bg-white hover:bg-stone-50 p-4 border border-stone-300 rounded-2xl";
+    "flex items-center gap-3 bg-panel hover:bg-white px-4 py-3 border border-hairline rounded-md no-underline";
 
   const name = document.createElement("span");
   name.className = "block font-semibold";
   name.textContent = person.display_name;
 
   const handle = document.createElement("span");
-  handle.className = "block text-stone-500 text-sm";
+  handle.className = "block text-steel text-sm";
   handle.textContent = `@${person.username}`;
 
-  link.append(name, handle);
+  // BOARD: round initial, like Friend Space
+  const circle = document.createElement("span");
+  circle.setAttribute("aria-hidden", "true");
+  circle.className =
+    "flex flex-none justify-center items-center bg-housing border border-[#C9C5BC] rounded-full size-10 font-semibold";
+  circle.textContent = person.display_name.charAt(0).toUpperCase();
+
+  const text = document.createElement("span");
+  text.append(name, handle);
+
+  link.append(circle, text);
   item.append(link);
 
   return item;
@@ -779,10 +789,6 @@ async function loadArchive() {
   archiveStatus.textContent = posts.length === 0 ? "Nothing archived yet." : "";
 }
 
-const primaryButton =
-  "bg-stone-950 hover:bg-stone-700 disabled:opacity-50 px-4 py-2 rounded-full font-semibold text-white text-sm";
-const secondaryButton =
-  "hover:bg-stone-100 disabled:opacity-50 px-4 py-2 border border-stone-300 rounded-full font-medium text-sm";
 // brand style buttons
 const signalButton =
   "my-2 bg-signal hover:brightness-95 disabled:opacity-50 px-5 rounded-full min-h-11 font-semibold text-graphite text-sm";
@@ -1098,6 +1104,25 @@ function createBulletin(
   return article;
 }
 
+// PHOTO: what's left of a photo once it expires: just its description
+// (BOARD: restored; it was removed by accident along with the old createBulletin)
+function createExpiredPhoto(alt) {
+  const box = document.createElement("div");
+  box.className =
+    "flex flex-col gap-1 bg-housing p-4 border border-[#C9C5BC] border-dashed rounded";
+
+  const label = document.createElement("p");
+  label.className = "text-xs text-steel";
+  label.textContent = "photo expired";
+
+  const description = document.createElement("p");
+  description.className = "text-sm leading-6";
+  description.textContent = alt;
+
+  box.append(label, description);
+  return box;
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // 15 ticks, one per day: gray = days used, orange = today, black = days left
@@ -1313,7 +1338,7 @@ function createComment(comment, post) {
   const commenterName = comment.profiles?.display_name ?? "Unknown";
 
   if (comment.deleted_by) {
-    item.className = "text-stone-500 text-sm italic";
+    item.className = "text-sm text-steel italic";
     item.textContent =
       comment.deleted_by === "author"
         ? `Comment removed by ${post.profiles?.display_name ?? "the author"}`
@@ -1326,10 +1351,10 @@ function createComment(comment, post) {
     <div class="flex justify-between items-baseline gap-3">
       <p>
         <a class="comment-author font-semibold hover:underline"></a>
-        <time class="ml-1 text-stone-500"></time>
+        <time class="ml-1 text-xs text-steel"></time>
       </p>
-      <button type="button" class="comment-delete font-medium text-stone-500 hover:text-red-700">
-        Delete
+      <button type="button" class="comment-delete px-1 min-h-9 text-[13px] text-steel hover:text-red-700 underline underline-offset-3">
+        delete
       </button>
     </div>
     <p class="comment-content mt-1 leading-6"></p>
@@ -1388,16 +1413,16 @@ function startEditing(article) {
       maxlength="500"
       required
       aria-label="Edit bulletin"
-      class="block bg-stone-50 p-4 border border-stone-300 focus:border-stone-950 rounded-xl focus:outline-none w-full resize-y"
+      class="block bg-housing p-3.5 border border-hairline focus:border-graphite rounded-md focus:outline-none w-full text-[15px] leading-relaxed resize-y"
     ></textarea>
 
     <p class="edit-error mt-2 text-red-700 text-sm" role="alert"></p>
 
-    <div class="flex justify-end gap-2 mt-3">
-      <button type="button" class="edit-cancel px-4 py-2 border border-stone-300 hover:bg-stone-100 rounded-full font-medium text-sm">
-        Cancel
+    <div class="flex justify-end items-center gap-2 mt-3">
+      <button type="button" class="edit-cancel px-2 min-h-11 text-sm underline underline-offset-3">
+        cancel
       </button>
-      <button type="submit" class="bg-stone-950 hover:bg-stone-700 disabled:opacity-50 px-4 py-2 rounded-full font-semibold text-white text-sm">
+      <button type="submit" class="hover:bg-white disabled:opacity-50 px-5 border border-graphite rounded-full min-h-11 font-medium text-sm">
         Save
       </button>
     </div>
