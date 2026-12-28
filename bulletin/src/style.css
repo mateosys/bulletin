@@ -10,8 +10,9 @@
   --color-signal: #E8641C;
   --color-field: #2335E8;
 
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Inter Tight", "Inter", sans-serif;
+   --font-sans: "DM Mono", system-ui, sans-serif;
+  --font-display: "Imbue", "DM Mono", sans-serif;
+  --font-meta: "Lilex", "DM Mono", sans-serif;
 }
 
 @layer components {
@@ -21,3 +22,6 @@
       }
       
 }
+
+
+
